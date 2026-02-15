@@ -19,7 +19,6 @@
 - [Step 7 — Rollback to Previous Version](#-step-7--rollback-to-previous-version)
 - [Step 8 — Readiness & Liveness Probes](#-step-8--readiness--liveness-probes)
 - [Quick Reference Cheatsheet](#-quick-reference-cheatsheet)
-- [Interview Questions & Answers](#-interview-questions--answers)
 - [Deliverables Checklist](#-deliverables-checklist)
 
 ---
