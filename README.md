@@ -1,6 +1,5 @@
 # ⎈ Task 16: Kubernetes Deployment + Scaling + Rollout
-
-> **DevOps Internship** | ElevateLabs × MSME  
+ 
 > Deploy scalable Kubernetes workloads and manage rollouts like real production deployments.
 
 ---
@@ -53,19 +52,31 @@ This task covers the full lifecycle of a Kubernetes workload — from writing a 
 ## 📁 Project Structure
 
 ```
-task16-k8s-deployment/
+Task-16-Kubernetes-Deployment-Scaling-Rollout/
 │
-├── deployment.yml        # Main Deployment + Service YAML with probes
-├── README.md             # This file
-└── screenshots/
-    ├── 01-cluster-ready.png
-    ├── 02-deployment-created.png
-    ├── 03-pods-wide.png
-    ├── 04-scaled-to-5.png
-    ├── 05-rollout-status.png
-    ├── 06-rollout-history.png
-    ├── 07-rollback.png
-    └── 08-probe-events.png
+├── deployment.yml       # Main Deployment + Service YAML with probes
+├── README.md
+└── screenshots
+    ├── Apply & Verify the Deployment\012.png
+    ├── Create the Deployment YAML.png
+    ├── describe deployment | grep Image.png
+    ├── grep image.png
+    ├── Horizontal Scaling.png
+    ├── Inspect Pods & Load Distribution.png
+    ├── install minikube kubectl.png
+    ├── kubectl describe pod.png
+    ├── kubectl get deploy,rs,pods -o wide.png
+    ├── kubectl get nodes.png
+    ├── kubectl get  pods.png
+    ├── kubectl get pods --watch.png
+    ├── kubectl rollout history.png
+    ├── kubectl rollout undo.png
+    ├── Monitor rollout status .png
+    ├── Readiness & Liveness Probes.png
+    ├── Rollback to Previous Version.png
+    ├── Rolling Update.png
+    ├── Rollout History.png
+    └── Verify the Deployment was created.png
 ```
 
 ---
@@ -684,78 +695,6 @@ minikube delete                                   # Destroy entire cluster
 
 ---
 
-## 🎤 Interview Questions & Answers
-
-### Q1: What is the difference between a Pod and a Deployment?
-
-A **Pod** is the smallest deployable unit in Kubernetes — it wraps one or more containers that share the same network namespace and storage volumes. If a Pod crashes or is deleted, it's gone permanently and won't be recreated on its own.
-
-A **Deployment** is a higher-level controller that manages a ReplicaSet, which manages Pods. The Deployment:
-- Ensures the desired number of Pod replicas are always running
-- Handles zero-downtime rolling updates
-- Maintains revision history for easy rollbacks
-- Automatically replaces failed or evicted Pods
-
-```
-Deployment
-  └── ReplicaSet (current — active)
-        ├── Pod 1
-        ├── Pod 2
-        └── Pod 3
-  └── ReplicaSet (old — 0 replicas, kept for rollback)
-```
-
----
-
-### Q2: What is a ReplicaSet?
-
-A **ReplicaSet (RS)** is a controller that continuously ensures a specified number (`replicas`) of identical Pod instances are running in the cluster at all times. If a Pod crashes, the RS immediately creates a replacement. If too many Pods exist, it deletes the extras.
-
-You typically don't create ReplicaSets directly — Deployments create and manage them automatically. During a rolling update, Kubernetes maintains two RSes simultaneously (old scaling down, new scaling up). Old RSes are retained at 0 replicas after updates to enable instant rollbacks without re-pulling images.
-
----
-
-### Q3: What is a Rolling Update?
-
-A **Rolling Update** is a deployment strategy that gradually replaces old Pod instances with new ones, ensuring zero application downtime. The update pace is controlled by two parameters:
-
-- **`maxSurge`** — how many extra pods above `replicas` can exist during the update
-- **`maxUnavailable`** — how many pods can be unavailable at any one time
-
-Kubernetes creates new pods first, waits for their readiness probes to pass, then terminates old pods — repeating until all pods run the new version. If readiness probes fail on new pods, the rollout **pauses automatically**, preventing a bad update from fully deploying.
-
----
-
-### Q4: How does Rollback work in Kubernetes?
-
-When you run `kubectl rollout undo`, Kubernetes does not pull a new image or create new objects from scratch. Instead:
-
-1. It locates the **old ReplicaSet** (preserved at 0 replicas after the update)
-2. Scales the old RS **back up** to the desired replica count
-3. Scales the current RS **down** to 0
-
-This is why rollbacks are near-instant — old container image layers are cached on the node. Each rollback increments the revision number (does not go back to the old number), so the entire change history including rollbacks is always fully auditable in `kubectl rollout history`.
-
----
-
-### Q5: What are Readiness and Liveness Probes?
-
-**Liveness Probe** — *"Is this container still alive?"*
-- Failure action: **Restart** the container
-- Use for: deadlocks, frozen processes, infinite loops
-- Example: HTTP GET `/health` must return 200
-
-**Readiness Probe** — *"Is this container ready to serve traffic?"*
-- Failure action: **Remove pod from Service endpoints** (no restart)
-- Traffic resumes automatically once the probe passes again
-- Use for: slow startup, loading caches, waiting for DB connections
-
-**Startup Probe** — *"Has the app finished initializing?"*
-- While running: **disables** both liveness and readiness probes
-- Prevents premature restarts during slow container startup
-- Once it passes, liveness and readiness take over normal operation
-
----
 
 ## ✅ Deliverables Checklist
 
@@ -780,7 +719,3 @@ This is why rollbacks are near-instant — old container image layers are cached
 
 ---
 
-<div align="center">
-  <strong>⎈ ElevateLabs DevOps Internship — Task 16</strong><br/>
-  Made with ☕ and kubectl
-</div>
